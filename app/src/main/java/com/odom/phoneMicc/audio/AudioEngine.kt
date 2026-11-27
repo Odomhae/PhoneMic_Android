@@ -114,7 +114,7 @@ class AudioEngine(
         val record = AudioRecord.Builder()
             .setAudioSource(MediaRecorder.AudioSource.VOICE_PERFORMANCE)
             .setAudioFormat(pcmFormat(sampleRate, AudioFormat.CHANNEL_IN_MONO))
-            .setBufferSizeInBytes(minIn)
+            .setBufferSizeInBytes(recordBufferBytes(minIn))
             .build()
         check(record.state == AudioRecord.STATE_INITIALIZED) {
             record.release()
@@ -136,7 +136,7 @@ class AudioEngine(
                     .build()
             )
             .setAudioFormat(pcmFormat(sampleRate, AudioFormat.CHANNEL_OUT_MONO))
-            .setBufferSizeInBytes(minOut)
+            .setBufferSizeInBytes(trackBufferBytes(minOut))
             .setPerformanceMode(AudioTrack.PERFORMANCE_MODE_LOW_LATENCY)
             .setTransferMode(AudioTrack.MODE_STREAM)
             .build()
@@ -184,6 +184,12 @@ class AudioEngine(
         const val TAG = "AudioEngine"
     }
 }
+
+/** 녹음 버퍼 크기(바이트): 최소값의 4배. 스레드가 잠깐 밀려도 입력이 넘치지(overrun) 않게 한다 */
+fun recordBufferBytes(minBytes: Int): Int = minBytes * 4
+
+/** 재생 버퍼 크기(바이트): 최소값의 2배. 출력이 비어(underrun) 지직거리는 것을 막는다 */
+fun trackBufferBytes(minBytes: Int): Int = minBytes * 2
 
 /** 입력 장치 타입 목록에서 폰 내장 마이크 위치 (없으면 -1) */
 fun builtInMicIndex(inputTypes: List<Int>): Int =

@@ -4,7 +4,7 @@ package com.odom.phoneMicc.audio
 class Reverb(sampleRate: Int) {
     private val scale = sampleRate / 44100f
     private val combs = intArrayOf(1116, 1188, 1277, 1356)
-        .map { Comb((it * scale).toInt(), fb = 0.84f, damp = 0.2f) }
+        .map { Comb((it * scale).toInt(), fb = COMB_FB, damp = 0.2f) }
     private val allpasses = intArrayOf(556, 441)
         .map { AllPass((it * scale).toInt(), g = 0.5f) }
 
@@ -12,7 +12,8 @@ class Reverb(sampleRate: Int) {
         if (mix <= 0f) return x
         var wet = 0f
         for (c in combs) wet += c.process(x)
-        wet *= 0.25f
+        // 콤 하나의 저역 이득은 1/(1-fb) ≈ 6.25배 → (1-fb)를 곱해 1배로 정규화 (안 하면 금속성 울림·클리핑)
+        wet *= 0.25f * (1f - COMB_FB)
         for (a in allpasses) wet = a.process(wet)
         return x * (1f - mix * 0.5f) + wet * mix
     }
@@ -42,5 +43,9 @@ class Reverb(sampleRate: Int) {
             i = (i + 1) % buf.size
             return y
         }
+    }
+
+    private companion object {
+        const val COMB_FB = 0.84f
     }
 }

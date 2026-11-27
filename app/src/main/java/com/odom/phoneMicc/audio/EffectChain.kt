@@ -1,5 +1,8 @@
 package com.odom.phoneMicc.audio
 
+import kotlin.math.abs
+import kotlin.math.tanh
+
 /**
  * 처리 순서: 피치(+변조 오프셋) → 노이즈 게이트 → 게인(+페이드인·음소거) → EQ → 컴프레서
  *          → 코러스 → 변조(로봇/전화기) → 에코 → 리버브 → 리미터.
@@ -101,8 +104,18 @@ class EffectChain {
         private const val GAIN_SMOOTHING = 0.002f
         private const val FADE_IN_MS = 300f
 
-        /** 3차 소프트 클리퍼: [-1, 1]로 부드럽게 제한 */
-        fun softClip(x: Float): Float =
-            if (x > 1f) 1f else if (x < -1f) -1f else x * (1.5f - 0.5f * x * x)
+        private const val CLIP_KNEE = 0.8f
+
+        /**
+         * 소프트 클리퍼: |x| ≤ 0.8은 그대로 통과(무왜곡), 그 위만 tanh로 부드럽게 눌러 ±1 이내로 제한.
+         * 무릎 지점에서 기울기 1로 이어져 경계에서 꺾임이 없다.
+         */
+        fun softClip(x: Float): Float {
+            val a = abs(x)
+            if (a <= CLIP_KNEE) return x
+            val range = 1f - CLIP_KNEE
+            val y = CLIP_KNEE + range * tanh((a - CLIP_KNEE) / range)
+            return if (x < 0f) -y else y
+        }
     }
 }

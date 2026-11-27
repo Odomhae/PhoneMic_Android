@@ -23,8 +23,8 @@ class EffectChainTest {
         val out = ShortArray(1024)
         val n = c.process(input, input.size, out)
         assertEquals(256, n)
-        // softClip(x) = x*(1.5-0.5x^2) is near-linear*1.5 for small x; verify it is bounded and same sign
-        assertTrue(out.take(n).all { it > 0 })
+        // softClip은 무릎(0.8) 아래에서 무왜곡 통과 → 게인 1이면 진폭 유지
+        assertTrue(out.take(n).all { abs(it - 1000) <= 1 })
     }
 
     @Test

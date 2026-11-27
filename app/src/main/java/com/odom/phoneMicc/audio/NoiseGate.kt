@@ -9,10 +9,10 @@ import kotlin.math.exp
  */
 class NoiseGate(
     sampleRate: Int,
-    thresholdDb: Float = -45f,
+    thresholdDb: Float = -55f,  // 작게/멀리서 부른 목소리(-50dBFS 안팎)도 통과
     attackMs: Float = 2f,
-    holdMs: Float = 120f,
-    releaseMs: Float = 150f,
+    holdMs: Float = 200f,       // 말끝·숨 고르기에서 잘리지 않게
+    releaseMs: Float = 250f,
 ) {
     private val threshold = dbToLinear(thresholdDb)
     private val envCoef = coef(sampleRate, 5f)
